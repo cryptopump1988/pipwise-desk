@@ -418,6 +418,7 @@ class Desk:
         self.halted = False
         self.error = ""
         self.cb_seen = {}
+        self.market = {}
 
     # ---------------- helpers
     def short(self, sym):
@@ -511,6 +512,16 @@ class Desk:
                 self.bars_cache[sym] = self.feed.klines(sym) if self.demo else b4
                 sig, checks, a, bar_t, close = cb_check(b4)
                 self.scanned += 1
+                last = b4[-1][4]
+                self.market[sym] = {
+                    "sym": sym, "short": self.short(sym), "last": last,
+                    "change": (last / b4[-7][4] - 1) * 100 if len(b4) > 7 else 0.0,
+                    "high": max(k[2] for k in b4[-6:]), "low": min(k[3] for k in b4[-6:]),
+                    "vol": sum(k[5] * k[4] for k in b4[-6:]),
+                    "score": sum(1 for ch in checks[:3] if ch[2]), "signal": bool(sig),
+                    "checks": [[n, bool(ok), note] for n, _, ok, note in checks],
+                    "bars": [list(k) for k in b4[-80:]],
+                }
                 score = sum(1 for ch in checks[:3] if ch[2])
                 if best is None or score > best[0]:
                     best = (score, sym, checks)
@@ -746,4 +757,9 @@ class Desk:
                 "growth": self.balance / C.START_BALANCE,
                 "chart": chart, "log": self.log[:60], "halted": self.halted, "error": self.error,
                 "gold": self.feed.gold,
+                "markets": [self.market[s] for s in self.symbols if s in self.market],
+                "open": [{"sym": s, "dir": p["dir"], "entry": p["entry"], "stop": p["stop"], "target": p["target"],
+                          "size": p["entry"] * p["qty"], "opened": p["opened"],
+                          "last": self.market.get(s, {}).get("last", p["entry"])} for s, p in self.positions.items()],
+                "closed_list": self.closed[-50:],
             }
