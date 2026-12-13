@@ -1,0 +1,30 @@
+name: Unpack bundle
+
+on:
+  push:
+    paths: ["bundle.zip"]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip desk files into the repo
+        run: |
+          unzip -o bundle.zip -d .
+          git rm -q bundle.zip
+          git config user.name "pipwise-desk"
+          git config user.email "desk@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack desk files"
+          git push
+      - name: Start the APK build and the desk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run apk.yml --ref main
+          gh workflow run desk.yml --ref main
