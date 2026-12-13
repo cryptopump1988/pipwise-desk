@@ -1,0 +1,32 @@
+name: Trading Desk
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"     # a new run every 6 hours (each run trades ~5h40m)
+  workflow_dispatch:          # "Run workflow" button for starting it by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trading-desk
+  cancel-in-progress: false
+
+jobs:
+  desk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the desk
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          git config user.name "pipwise-desk"
+          git config user.email "desk@users.noreply.github.com"
+          python run_cloud.py
