@@ -1,0 +1,21 @@
+plugins { id "com.android.application" }
+
+def deskUrl = project.findProperty("deskUrl") ?: "https://example.github.io/pipwise-desk/"
+
+android {
+    namespace "com.pipwise.desk"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.pipwise.desk"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        buildConfigField "String", "DESK_URL", "\"${deskUrl}\""
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
