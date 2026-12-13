@@ -1,6 +1,8 @@
 package com.pipwise.desk;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,6 +33,29 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
         web.loadUrl(BuildConfig.DESK_URL);
+        TradeJob.channel(this);
+        TradeJob.schedule(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+        } else {
+            welcome();
+        }
+        new Thread(() -> TradeJob.check(getApplicationContext())).start();
+    }
+
+    private void welcome() {
+        SharedPreferences p = getSharedPreferences("alerts", MODE_PRIVATE);
+        if (!p.getBoolean("welcomed", false)) {
+            p.edit().putBoolean("welcomed", true).apply();
+            TradeJob.notify(this, 1, "🔔 Pipwise trade alerts are on",
+                    "You'll get a notification every time the desk buys, takes profit or hits a stop loss.");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 7 && res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) welcome();
     }
 
     private void setBars(String color, boolean light) {
