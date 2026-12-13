@@ -2,7 +2,7 @@ name: Trading Desk
 
 on:
   schedule:
-    - cron: "0 */6 * * *"     # a new run every 6 hours (each run trades ~5h40m)
+    - cron: "17 * * * *"      # hourly check: if the desk is not running, start it (runs queue, never overlap)
   workflow_dispatch:          # "Run workflow" button for starting it by hand
 
 permissions:
