@@ -39,7 +39,10 @@ public class TradeJob extends JobService {
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPersisted(true)
                 .build();
-        js.schedule(info);
+        try { js.schedule(info); } catch (Throwable e) {
+            js.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(c, TradeJob.class))
+                    .setPeriodic(15 * 60 * 1000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
+        }
     }
 
     static void channel(Context c) {
@@ -121,7 +124,7 @@ public class TradeJob extends JobService {
 
     @Override
     public boolean onStartJob(final JobParameters params) {
-        new Thread(() -> { check(getApplicationContext()); jobFinished(params, false); }).start();
+        new Thread(() -> { try { check(getApplicationContext()); } catch (Throwable ignored) { } jobFinished(params, false); }).start();
         return true;
     }
 
