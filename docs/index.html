@@ -412,3 +412,14 @@ poll().then(tick24);setInterval(poll,20000);setInterval(tick24,10000);setInterva
 </script>
 </body>
 </html>
+<script>
+/* TradingView chart card on the Chart tab */
+(()=>{const host=document.querySelector("#p-chart .g2>.card");if(!host)return;
+const c=document.createElement("div");c.className="card";c.style.marginTop="12px";c.innerHTML='<h3>TradingView<span class="sp"></span><small id="tvSym"></small></h3><div id="tvw" style="height:460px"></div>';host.after(c);
+let cur="",ld=0;function sym(){const t=(document.getElementById("chSym").textContent||"").split(" ")[0];return t?"BINANCE:"+t+"USDT":""}
+function draw(){const s=sym();if(!s||s===cur||!document.getElementById("p-chart").classList.contains("on"))return;
+ if(!window.TradingView){if(!ld){ld=1;const x=document.createElement("script");x.src="https://s3.tradingview.com/tv.js";x.onload=()=>{cur="";draw()};document.head.appendChild(x)}return}
+ cur=s;document.getElementById("tvSym").textContent=s;document.getElementById("tvw").innerHTML='<div id="tvw_in" style="height:100%"></div>';
+ new TradingView.widget({container_id:"tvw_in",symbol:s,interval:"240",timezone:"Asia/Kolkata",theme:"dark",style:"1",locale:"en",autosize:true,hide_side_toolbar:false,allow_symbol_change:true,studies:["BB@tv-basicstudies","RSI@tv-basicstudies"],backgroundColor:"#121722",toolbar_bg:"#121722"})}
+setInterval(draw,1500)})();
+</script>
