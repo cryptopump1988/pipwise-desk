@@ -5,17 +5,20 @@
 
 # --- Strategy ---
 # "CB4H" = 3-sigma Capitulation Bounce on 4h candles (the one that passed the
-#          3-year test: 89% win rate, profit factor 1.44, 285 trades, 16 coins)
+#          3-year test on 36 coins: 77.5% win rate, profit factor 1.27, 506 trades)
 # "AGENTS" = original 1-minute 10-agent desk (lost money in testing - kept for reference)
 STRATEGY = "CB4H"
 CB_COINS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT", "LTCUSDT", "TRXUSDT",
-            "NEARUSDT", "ADAUSDT", "LINKUSDT", "AVAXUSDT", "BCHUSDT", "UNIUSDT", "DOTUSDT", "ATOMUSDT"]
+            "NEARUSDT", "ADAUSDT", "LINKUSDT", "AVAXUSDT", "BCHUSDT", "UNIUSDT", "DOTUSDT", "ATOMUSDT",
+            "ZECUSDT", "PEPEUSDT", "ETCUSDT", "WLDUSDT", "CFXUSDT", "SUIUSDT", "AAVEUSDT", "ARKUSDT",
+            "XLMUSDT", "FILUSDT", "JOEUSDT", "QNTUSDT", "ALGOUSDT", "PORTOUSDT", "FETUSDT", "INJUSDT",
+            "BTTCUSDT", "HBARUSDT", "ENSUSDT", "MOVRUSDT"]
 CB_BAND_SIGMA = 3.0       # close below the 20-period Bollinger band at 3 standard deviations
 CB_RSI_MAX = 35           # RSI(14) below 35
 CB_ADX_MAX = 25           # ADX(14) below 25 (no strong trend = dip, not a collapse)
-CB_TP_ATR = 0.5           # take profit = entry + 0.5 x ATR(14, 4h)
+CB_TP_ATR = 0.75          # take profit = entry + 0.75 x ATR(14, 4h)
 CB_SL_ATR = 4.0           # stop loss  = entry - 4 x ATR(14, 4h)
-CB_MAX_HOURS = 72         # close after 72 hours if neither is hit
+CB_MAX_HOURS = 48         # close after 48 hours if neither is hit
 CB_POSITION_PCT = 0.10    # each trade uses 10% of balance (no leverage)
 
 # --- Money & risk (paper trading) ---
