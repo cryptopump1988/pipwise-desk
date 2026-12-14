@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: trading-desk
@@ -30,3 +31,8 @@ jobs:
           git config user.name "pipwise-desk"
           git config user.email "desk@users.noreply.github.com"
           python run_cloud.py
+      - name: Start the next run (keeps the desk going 24/7)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run desk.yml --ref main
